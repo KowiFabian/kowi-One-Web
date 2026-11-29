@@ -12,7 +12,7 @@ test('Director binds verified owner approval, idempotent internal execution, ten
  create function auth.role() returns text language sql stable as $$select current_setting('role',true)$$;
  grant usage on schema auth to authenticated,anon,service_role;`);
  for(const file of (await readdir('supabase/migrations')).filter(f=>f.endsWith('.sql')).sort()){
- if(['20261003000700_security_report_schedule.sql','20261003001100_job_timeout_schedule.sql','20261004000700_director_midday_schedule.sql'].includes(file))continue;
+ if(['20261003000700_security_report_schedule.sql','20261003001100_job_timeout_schedule.sql','20261004000700_director_midday_schedule.sql','20261129035749_whatsapp_guardian.sql','20261129040206_whatsapp_guardian_net_privileges.sql','20261129041713_whatsapp_guardian_suspend_unsafe_alert_transport.sql'].includes(file))continue;
  await db.exec(await readFile('supabase/migrations/'+file,'utf8'));
  }
  await db.exec(`insert into auth.users(id,email,email_confirmed_at) values ('${a}','owner-a@example.test',now()),('${b}','owner-b@example.test',now()),('${viewer}','viewer@example.test',now());

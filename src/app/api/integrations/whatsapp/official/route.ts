@@ -44,10 +44,16 @@ export async function POST(request: Request) {
   KOWI_WA_OPENAI_KEY:key,KOWI_WA_GRAPH_VERSION:version} = process.env;
  if (!phone || !/^\d+$/.test(phone) || !waba || !hashKey || hashKey.length<32 || !key ||
      !token || !version || !/^v\d{1,3}\.0$/.test(version)) return new Response(null,{status:503});
+ const production = process.env.VERCEL_ENV === 'production';
+ const project = production ? 'guxolvqbhfbztvnyopbs' : 'zjjpkbnogbpgdmbayshg';
+ if (process.env.NEXT_PUBLIC_SUPABASE_URL !== 'https://'+project+'.supabase.co') return new Response(null,{status:503});
+ const publicAccess = production && process.env.KOWI_WA_PUBLIC === 'true';
+ const testers = new Set((process.env.KOWI_WA_TESTERS || '').split(',').map(value=>value.trim()));
  const db = serviceDb();
  const hash = (value:string) => createHmac('sha256',hashKey).update(value).digest('hex');
  const deadline = Date.now()+40000;
  for (const msg of officialMessages(payload,waba,phone)) {
+  if (!publicAccess && !testers.has(msg.from)) continue;
   if (Date.now()>deadline) return new Response(null,{status:503});
   const {data,error}=await db.rpc('kowi_wa_reserve',{p_message:hash('message:'+msg.id),p_sender:hash('sender:'+msg.from)});
   if (error) return new Response(null,{status:503});

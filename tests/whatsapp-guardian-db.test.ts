@@ -7,7 +7,7 @@ test('guardian reserves once and enforces sender, global, burst and budget limit
  const db=new PGlite();
  try {
   await db.exec('create role anon; create role authenticated; create role service_role;');
-  const sql=readFileSync('supabase/migrations/20261129010000_whatsapp_guardian.sql','utf8');
+  const sql=readFileSync('supabase/migrations/20261129035749_whatsapp_guardian.sql','utf8');
   await db.exec(sql.split('create extension if not exists pg_cron')[0]);
   const reserve=async(id:number,sender:number)=>{
    const r=await db.query<{v:string}>('select public.kowi_wa_reserve($1,$2) v',
